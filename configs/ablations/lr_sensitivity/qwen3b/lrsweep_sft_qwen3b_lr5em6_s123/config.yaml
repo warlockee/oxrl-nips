@@ -1,0 +1,121 @@
+data:
+  answer_key: answer
+  max_seq_len: 512
+  num_workers: 4
+  prompt_key: prompt
+  train_dnames:
+  - gsm8k_qwen2.5-3b-instruct_wsp_train
+  train_files_path: ./data/gsm8k_qwen2.5-3b-instruct_sft_train.parquet
+  train_ratios:
+    gsm8k_qwen2.5-3b-instruct_wsp_train: 1.0
+  val_files_path: ./data/gsm8k_qwen2.5-3b-instruct_sft_test.parquet
+deepspeed:
+  activation_checkpointing:
+    contiguous_memory_optimization: true
+    partition_activations: true
+  flops_profiler:
+    detailed: true
+    enabled: false
+    module_depth: -1
+    output_file: null
+    profile_step: 10
+    top_modules: 1
+  steps_per_print: 100
+  wall_clock_breakdown: false
+  zero_optimization:
+    allgather_bucket_size: 500000000.0
+    contiguous_gradients: true
+    offload_optimizer:
+      device: none
+      pin_memory: true
+    offload_param:
+      device: none
+      pin_memory: true
+    overlap_comm: true
+    reduce_bucket_size: 500000000.0
+    reduce_scatter: true
+    stage: 3
+    stage3_gather_16bit_weights_on_model_save: true
+    stage3_param_persistence_threshold: 100000.0
+    stage3_prefetch_bucket_size: 50000000.0
+inference_engine:
+  name: vllm
+lora:
+  bias: none
+  enabled: false
+  lora_alpha: 32
+  lora_dropout: 0.05
+  r: 16
+  target_modules:
+  - q_proj
+  - v_proj
+  - k_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+  task_type: CAUSAL_LM
+model:
+  attn_implementation: eager
+  dtype: bfloat16
+  gradient_checkpointing: true
+  model_class: llm
+  name: Qwen/Qwen2.5-3B-Instruct
+  ref_model: ''
+  ref_model_offload_to_cpu: true
+  trust_remote_code: true
+  use_cache: false
+reward:
+  broadcast: false
+  eps_reward_norm: 1.0e-08
+  reward_func: gsm8k_reward_func
+rollout:
+  force_strict_on_policy: true
+  gpu_memory_utilization: 0.3
+  ignore_eos: false
+  max_tokens: 512
+  n_samples: 4
+  prompt_logprobs: false
+  rollout_batch_size_per_gpu: 16
+  stop: ''
+  stop_token_ids: []
+  temperature: 1.0
+  tensor_parallel_size: 1
+  top_k: -1
+  top_p: 1.0
+run:
+  checkpoint_dir: ./checkpoints/runs/lr_sweep_3b/lrsweep_sft_qwen3b_lr5em6_s123
+  distributed_training_strategy: deepspeed-zero3
+  experiment_id: lrsweep_sft_qwen3b_lr5em6_s123
+  project_name: oxrl-exp
+  ray_address: null
+  ray_master_port: 35006
+  rollout_gpus: 1
+  seed: 123
+  tracking_uri: ''
+  training_gpus: 1
+train:
+  adam_epsilon: 1.0e-08
+  alg_name: sft
+  betas:
+  - 0.9
+  - 0.95
+  clip_grad_norm: 1.0
+  clip_high: 0.2
+  clip_low: 0.2
+  dynamic_ratio_every_step: true
+  entropy_coeff: 0.0
+  gradient_accumulation_steps: 8
+  kl_coeff: 0.0
+  lr: 5.0e-06
+  lr_scheduler: WarmupCosineLR
+  micro_batches_per_epoch: 400
+  normalize_loss: true
+  optimizer_name: adamw
+  total_number_of_epochs: 3
+  train_batch_size_per_gpu: 1
+  train_steps_per_epoch: null
+  update_after_full_replay: true
+  val_batch_size_per_gpu: 16
+  warmup_steps_ratio: 0.1
+  weight_decay: 0.01

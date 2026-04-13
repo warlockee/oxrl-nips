@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# Large artifacts — downloaded from S3, never committed
+data/*.parquet
+data/*.jsonl
+data/*.json
+checkpoints/
+!checkpoints/MANIFEST.json
+!checkpoints/README.md
+!data/README.md
+
+# Results — raw eval JSONs are downloaded; only aggregated tables are committed
+results/raw/
+results/*.json
+!results/README.md
+!results/tables/
+
+# Logs
+*.log
+wandb/
+logs/
+slurm-*.out
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
+
+# oxrl clone (if installed editably during debugging)
+oxrl/
